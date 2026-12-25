@@ -5,12 +5,13 @@ description: Rebuild the motion in an uploaded video as an editable After Effect
 
 # ae-reanimate
 
-Rebuild the motion in the user's video as an After Effects project a motion designer can open, retime and restyle. Four rules define the skill:
+Rebuild the motion in the user's video as an After Effects project a motion designer can open, retime and restyle. Five rules define the skill:
 
 1. **Uploaded video only.**
 2. **Ask everything once, as one form**, including where After Effects is installed and where to save the project.
 3. **Start working when the form comes back.** No second round of questions.
 4. **Keyframe like a human editor**: a few keys that mark decisions, with speed and pauses in the graph. Never a key on every frame. Read `references/keyframes.md` before building anything.
+5. **The result is a saved `.aep`, never a script.** The user's OK on the preview, or "No, build straight away" in the form, is the go-ahead to run After Effects yourself and finish. Do not ask again, and do not stop at `build.jsx` or tell the user to run it.
 
 `<skill>` is the folder this file is in. Work in `ae-reanimate/<name>/` in the user's project, or in your working directory.
 
@@ -29,7 +30,7 @@ Rebuild the motion in the user's video as an After Effects project a motion desi
 | 3 | Save to | Where should I save the new project? | text | Placeholder: `D:\Projects\My Animation` |
 | 4 | Style | How should it be built? | choice | "Exact match (Recommended)", "Easy to restyle" (repeated colours become controls), "Keyframes only" (no expressions), "Simple" (easy-ease, no bounce) |
 | 5 | Changes | Anything to change from the video? | text | Placeholder: "20% faster, orange to blue, use Poppins. Leave empty to match the video" |
-| 6 | Preview | Show you a preview before building? | choice | "Yes, wait for my OK (Recommended)", "No, build straight away" |
+| 6 | Preview | Show you a preview before building? | choice | "Yes, wait for my OK (Recommended)", "No, build straight away". Description: "Then I open After Effects and save the .aep for you" |
 
 If the form tool has no text questions, make 3 and 5 choice questions: for 3 offer the folders you know (the video's folder, folders the user has connected), for 5 "Match the video" and "I'll describe changes"; the user can type their own answer in both. If the tool takes only four questions, send 1 to 4 in the form, leave 5 empty and answer 6 with yes. If there is no form tool at all, send the same questions in one message with lettered options and an example reply ("1A, 2A, 3 D:\Projects\Intro, 4A, 5 none, 6A").
 
@@ -48,8 +49,10 @@ The scripts enforce `rules.json` and stop when a rule cannot be kept. Never loos
 | Situation | How After Effects gets run |
 |---|---|
 | Your shell is on the user's computer (Claude Code) | `build.ts --run` starts it and prints the log |
-| You are in a cloud workspace with access to the user's folders | copy the output folder to the chosen path; the user double-clicks `Build <name>.bat`, or you run it with computer use if they agree; then read back `build-log.txt` and `check/` |
-| No access to their computer | send the output folder as a .zip with the same instruction |
+| You are in the Claude app and it can reach the user's computer (tools named `mcp__remote-devices__*` or `mcp__computer-use__*`, loaded or deferred, or an `enable__…computer` tool) | you copy the folder over and run it in After Effects with computer use, as `references/after-effects.md` describes |
+| No way to reach their computer | only then: build without `--auto`, send the folder as a .zip, and say plainly that the .aep is not made yet, why, and that double-clicking `Build <name>` makes it. Offer to finish it yourself if they open this chat in the Claude desktop app |
+
+Find out which one applies while you analyse, not after the OK. In the Claude app, get folder access to the save path and app access to After Effects right after the form comes back, so the OK leads straight to the file. The app shows its own permission cards; mention once that they will appear. If one is declined, use the last row.
 
 The scripts need [Bun](https://bun.sh). Run `bun <skill>/scripts/setup.ts` once; it installs ffmpeg and Chromium for the preview (about 250 MB). If the user is short of space on C:, set `PLAYWRIGHT_BROWSERS_PATH` and `BUN_INSTALL_CACHE_DIR` to another drive first. Every script has `--help`.
 
@@ -93,23 +96,23 @@ If the user's rules change the look or timing on purpose, compare with `--rules 
 
 ```bash
 bun <skill>/scripts/build.ts --scene scene.json --out "<their folder>/<name>" --ae "<their After Effects path>" \
-  --reference ref.mp4 --ref-start 12 --ref-crop x,y,w,h [--run]
+  --reference ref.mp4 --ref-start 12 --ref-crop x,y,w,h --auto     # --run instead when your shell is on their computer
 ```
 
-Running the launcher saves `<name>.aep` in their folder. The video sits at the bottom of the comp as a hidden guide layer. Existing projects are never overwritten; edits made by hand in an earlier .aep are not carried over, so say that before rebuilding. After Effects asks about unsaved work before a new project is made; never answer that prompt for the user.
+Then run it straight away. `--run` does it by itself; from the Claude app follow "Run it with computer use" in `references/after-effects.md`. It saves `<name>.aep` in their folder; the script, log and check stills stay in `_build/`. You are done when the `.aep` is there and `_build/build-log.txt` says `Saved:` with no `FAILED`. The video sits at the bottom of the comp as a hidden guide layer. Existing projects are never overwritten; edits made by hand in an earlier .aep are not carried over, so say that before rebuilding. After Effects asks about unsaved work before a new project is made; never answer that prompt for the user.
 
 ## 8. Check the real thing
 
-The build is not finished until After Effects has run it. Read `build-log.txt` for missing fonts and files and the easing check, then compare its stills:
+The build is not finished until After Effects has run it. Read `_build/build-log.txt` for missing fonts and files and the easing check, then compare its stills:
 
 ```bash
-bun <skill>/scripts/verify-ae.ts --check "<folder>/check" --frames ref/frames --out verify
+bun <skill>/scripts/verify-ae.ts --check "<folder>/_build/check" --frames ref/frames --out verify
 ```
 
-Fix problems in `scene.json` and build again. `references/after-effects.md` explains the messages. If After Effects could not be run, say plainly that the project is untested there.
+Fix problems in `scene.json` and build again. `references/after-effects.md` explains the messages. If After Effects could not be run, say plainly that there is no .aep yet and the project is untested.
 
 ## 9. Report
 
-Short: where the .aep is, then a small table an editor can use (layer, property, number of keys, what the graph does), fonts to install, placeholders, anything approximate and by how much, and the rules that were applied.
+Short: where the .aep is (it is already open in After Effects), then a small table an editor can use (layer, property, number of keys, what the graph does), fonts to install, placeholders, anything approximate and by how much, and the rules that were applied.
 
 If the video is someone else's work, rebuild the motion but suggest swapping in the user's own logo, copy and footage before publishing.

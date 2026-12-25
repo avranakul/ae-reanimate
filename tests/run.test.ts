@@ -1,4 +1,4 @@
-import { test, expect } from "bun:test"; import { join } from "node:path"; import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { spawnSync } from "node:child_process";
+import { test, expect } from "bun:test"; import { join } from "node:path"; import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { spawnSync } from "node:child_process";
 import { quirks } from "./es-quirks.ts"; import { applyRules, PRESETS } from "../skills/ae-reanimate/scripts/rules.ts"; import { runInMockAE } from "./mock-ae.mjs"; import { compile, svgToShapes, splitMonotonic, EASE, bezierAt } from "../skills/ae-reanimate/scripts/scene.ts";
 const S = join(import.meta.dir, "../skills/ae-reanimate/scripts"), dir = mkdtempSync(join(tmpdir(), "aer-"));
 const build = (scene: string, out: string, ...x: string[]) => { const r = spawnSync("bun", [join(S, "build.ts"), "--scene", scene, "--out", out, ...x], { encoding: "utf8" }); if (r.status) throw new Error(r.stderr); return join(out, "build.jsx"); };
@@ -41,3 +41,9 @@ test("a pause with a squeeze is three keys and the graph", () => {
 test("letters use one range selector with two keys when they can", () => { const s = json(starter); Object.assign(s.layers[0].text.reveals[0], { stagger: 0.1, duration: 0.4 }); const f = join(dir, "range.json"); writeFileSync(f, JSON.stringify(s)); const st = runInMockAE(build(f, join(dir, "range"))); expect(st.log).toContain("0 warning(s)"); const A = st.comps[0]._l.find((l: any) => l.name === "Title").property("ADBE Text Properties").property("ADBE Text Animators"); expect(A.numProperties).toBe(1); expect(A.property(1).property("ADBE Text Selectors").property(1).property("ADBE Text Percent Offset").numKeys).toBe(2); });
 test("a key on every frame is refused", () => { const s = json(starter); s.layers[3].position = { keys: Array.from({ length: 20 }, (_, i) => ({ t: i / 30, v: [i * i, 0] })) }; expect(() => applyRules(s, {})).toThrow(/an editor would use 4 or fewer/); });
 test("only video files", () => { for (const f of ["https://youtu.be/x", "a.gif", "a.html"]) { const r = spawnSync("bun", [join(S, "extract.ts"), "--video", f], { encoding: "utf8" }); expect(r.status).toBe(1); } });
+
+test("--auto leaves a clean folder: the .aep on top, scripts and reports in _build, no pop-up", () => {
+  const out = join(dir, "auto"); build(starter, out, "--auto"); const st = runInMockAE(join(out, "_build", "build.jsx"));
+  expect(st.saved).toBe(join(out, "Starter.aep")); expect(st.alerts).toEqual([]); expect(st.stills.every((s: string) => s.startsWith(join(out, "_build", "check")))).toBe(true);
+  expect(readdirSync(out)).toEqual(["_build"]);
+});

@@ -2,7 +2,7 @@
    ExtendScript (ES3). Every property is addressed by match name, so it works in any UI language. */
 (function () {
     var LOG = [], WARN = [], STAT = { layers: 0, props: 0, keys: 0, eased: 0, worst: 0 };
-    var here = new File($.fileName).parent, compItems = {}, assetItems = {}, solidsMade = 0;
+    var here = new File($.fileName).parent, root = SCENE.tucked ? here.parent : here, /* the script and its reports may sit in _build, the project beside it */ compItems = {}, assetItems = {}, solidsMade = 0;
     function warn(m) { WARN.push(m); }
     function attempt(what, fn) { try { return fn(); } catch (e) { warn(what + ": " + e.toString()); return null; } }
     function q(s) { return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'; }
@@ -329,7 +329,7 @@ if (err > 0.03) { warn(what + ": the graph differs from the reference by " + Mat
     function addReference(comp) {
         var R = SCENE.reference, item, L, s, T; if (!R) { return; }
         attempt("reference layer", function () {
-            var f = new File(here.fsName + "/reference/" + R.file); if (!f.exists) { throw new Error("missing " + f.fsName); }
+            var f = new File(root.fsName + "/reference/" + R.file); if (!f.exists) { throw new Error("missing " + f.fsName); }
             item = app.project.importFile(new ImportOptions(f)); item.parentFolder = assetsFolder; L = comp.layers.add(item); L.moveToEnd(); L.name = "REFERENCE (turn on to compare)"; L.guideLayer = true; L.enabled = false; try { L.audioEnabled = false; } catch (e) {}
             L.startTime = -R.start; if (!R.crop) { R.crop = [0, 0, item.width, item.height]; }
             s = comp.width / R.crop[2] * 100; T = L.property("ADBE Transform Group"); T.property("ADBE Anchor Point").setValue([R.crop[0], R.crop[1], 0]); T.property("ADBE Position").setValue([0, 0, 0]); T.property("ADBE Scale").setValue([s, s, 100]); L.locked = true;
@@ -337,7 +337,7 @@ if (err > 0.03) { warn(what + ": the graph differs from the reference by " + Mat
     }
 
     // ---- run -------------------------------------------------------------------------------------------
-    var silent = $.getenv("AE_REANIMATE_SILENT") === "1", project, folder, assetsFolder, preFolder, i, out, n, mainComp, base, fatal = null, text, ctl;
+    var silent = SCENE.auto === true || $.getenv("AE_REANIMATE_SILENT") === "1", project, folder, assetsFolder, preFolder, i, out, n, mainComp, base, fatal = null, text, ctl;
     var current = SCENE.project === "current";
     project = current ? app.project : app.newProject(); // After Effects itself asks about unsaved work here
     if (!project) { alert("ae-reanimate: cancelled, nothing was built."); return; }
@@ -346,7 +346,7 @@ if (err > 0.03) { warn(what + ": the graph differs from the reference by " + Mat
         if (!current) { try { app.project.expressionEngine = "javascript-1.0"; } catch (e0) {} }
         folder = app.project.items.addFolder(SCENE.name); assetsFolder = app.project.items.addFolder("Assets"); assetsFolder.parentFolder = folder;
         for (i = 0; i < SCENE.assets.length; i++) {
-            attempt("import " + SCENE.assets[i].file, (function (a) { return function () { var f = new File(here.fsName + "/assets/" + a.file); if (!f.exists) { throw new Error("file is missing"); } var it = app.project.importFile(new ImportOptions(f)); it.parentFolder = assetsFolder; assetItems[a.id] = it; }; }(SCENE.assets[i])));
+            attempt("import " + SCENE.assets[i].file, (function (a) { return function () { var f = new File(root.fsName + "/assets/" + a.file); if (!f.exists) { throw new Error("file is missing"); } var it = app.project.importFile(new ImportOptions(f)); it.parentFolder = assetsFolder; assetItems[a.id] = it; }; }(SCENE.assets[i])));
         }
         if (SCENE.comps.length > 1) { preFolder = app.project.items.addFolder("Precomps"); preFolder.parentFolder = folder; }
         for (i = 0; i < SCENE.comps.length; i++) { newComp(SCENE.comps[i], SCENE.comps[i].name === SCENE.main ? folder : preFolder); }
@@ -356,13 +356,14 @@ if (err > 0.03) { warn(what + ": the graph differs from the reference by " + Mat
         addReference(mainComp);
         if (current) { LOG.push("Added to the open project as \"" + mainComp.name + "\". It is not saved yet: save it yourself, or undo once to remove it."); }
         else {
-        base = here.fsName + "/" + SCENE.file; out = new File(base + ".aep"); n = 2; while (out.exists) { out = new File(base + "_v" + n + ".aep"); n++; } // never overwrite an edited project
+        base = root.fsName + "/" + SCENE.file; out = new File(base + ".aep"); n = 2; while (out.exists) { out = new File(base + "_v" + n + ".aep"); n++; } // never overwrite an edited project
         app.project.save(out); LOG.push("Saved: " + out.fsName);
         }
         attempt("open comp", function () { mainComp.openInViewer(); });
         if (SCENE.stills && SCENE.stills.length) {
             attempt("check stills", function () { var depth = app.project.bitsPerChannel; app.project.bitsPerChannel = 8; /* stills from a 32-bit project come out ten times too dark */ var d = new Folder(here.fsName + "/check"); if (!d.exists) { d.create(); } for (i = 0; i < SCENE.stills.length; i++) { mainComp.saveFrameToPng(SCENE.stills[i], new File(d.fsName + "/t_" + ("000000" + Math.round(SCENE.stills[i] * 1000)).slice(-6) + ".png")); }  app.project.bitsPerChannel = depth; });
         }
+        if (!current) { app.project.save(out); } // the stills touched the project: save again, or the next build stops at "save changes?"
     } catch (err) { fatal = err; }
     app.endUndoGroup();
     LOG.push("After Effects " + app.version); LOG.push(STAT.layers + " layers, " + STAT.props + " properties, " + STAT.keys + " keyframes");

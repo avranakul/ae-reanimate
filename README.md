@@ -29,7 +29,7 @@ You see a motion you love. But it is locked inside a video.
 </p>
 
 <p align="center">
-  <sub>The layers and numbers come from a real rebuilt project, recoloured for the film. The editing window is an illustration.</sub>
+  <sub>Click for the full quality video. The layers and numbers come from a real rebuilt project, recoloured for the film. The editing window is an illustration.</sub>
 </p>
 
 ## What you get
@@ -91,10 +91,12 @@ Download this repository, zip the `skills/ae-reanimate` folder, and upload the z
    | Anything to change? | "20% faster, orange to blue", or leave it empty |
    | Preview first? | Yes, or build straight away |
 
-3. Check the preview next to your video.
-4. Open the project folder and double-click **Build**. After Effects creates and saves the `.aep`.
+3. Check the preview next to your video and say **OK**. If you turned the preview off, this step is skipped.
+4. Claude opens After Effects, builds the project and saves the `.aep` in your folder. It is open and ready to edit.
 
-An existing project is never overwritten. A second build is saved as `_v2`.
+In the Claude desktop app you are asked to allow After Effects and the screen for about half a minute. In Claude Code it just runs. If Claude cannot reach your computer, you get the project folder instead: double-click **Build** in it.
+
+An existing project is never overwritten, and Claude waits if you have unsaved work open. A second build is saved as `_v2`.
 
 ## Your rules
 
