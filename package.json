@@ -1,0 +1,1 @@
+{ "name": "ae-reanimate", "private": true, "type": "module", "scripts": { "test": "bun test tests" }, "devDependencies": { "acorn": "^8.14.0" } }

@@ -1,0 +1,21 @@
+{
+  "comp": { "name": "Starter", "width": 640, "height": 360, "fps": 30, "duration": 2.2, "background": "#101418" },
+  "controls": [{ "name": "Accent", "value": "#ff5a36" }],
+  "markers": [{ "t": 0.2, "name": "card in" }, { "t": 0.8, "name": "title" }],
+  "layers": [
+    { "id": "title", "name": "Title", "type": "text", "position": [100, 326],
+      "text": { "content": "Move it", "font": "DejaVuSans-Bold", "family": "DejaVu Sans", "weight": 700, "size": 36, "color": "#ffffff",
+        "reveals": [{ "name": "Letters In", "by": "chars", "start": 0.8, "stagger": 0.05, "duration": 0.5, "ease": "easeOutCubic", "from": { "opacity": 0, "position": [0, 30] } }] } },
+    { "id": "bar", "name": "Progress Bar", "type": "shape", "position": [400, 246],
+      "shapes": [{ "name": "Bar", "fill": "#ffd23f",
+        "rect": { "size": { "keys": [{ "t": 0.6, "v": [12, 12], "ease": "easeInOutCubic" }, { "t": 1.6, "v": [200, 12] }] }, "radius": 6 },
+        "position": { "keys": [{ "t": 0.6, "v": [6, 0], "ease": "easeInOutCubic" }, { "t": 1.6, "v": [100, 0] }] } }] },
+    { "id": "dot", "name": "Dot", "type": "shape", "position": [470, 110],
+      "scale": { "keys": [{ "t": 0.5, "v": [0, 0], "ease": "easeOutBack" }, { "t": 1.3, "v": [100, 100] }] },
+      "shapes": [{ "name": "Dot", "ellipse": { "size": [60, 60] }, "fill": "#35d0ba" }] },
+    { "id": "card", "name": "Card", "type": "shape",
+      "position": { "keys": [{ "t": 0.2, "v": [220, 370], "ease": "easeOutExpo" }, { "t": 1.1, "v": [220, 190] }] },
+      "opacity": { "keys": [{ "t": 0.2, "v": 0, "ease": "easeOutExpo" }, { "t": 1.1, "v": 100 }] },
+      "shapes": [{ "name": "Card", "rect": { "size": [240, 140], "radius": 20 }, "fill": { "link": "Accent" } }] }
+  ]
+}

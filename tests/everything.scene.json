@@ -1,0 +1,20 @@
+{
+  "comp": { "name": "Every \"thing\"", "width": 640, "height": 360, "fps": 30, "duration": 3, "background": "#0b1020" },
+  "easings": { "snappy": "cubic-bezier(0.2,0,0,1)" },
+  "assets": { "pic": { "file": "pic.png" } },
+  "controls": [{ "name": "Accent", "value": "#ff3366" }, { "name": "Corner", "value": 14 }],
+  "markers": [{ "t": 1, "name": "beat" }],
+  "layers": [
+    { "id": "rig", "type": "null", "position": [20, 20], "rotation": { "keys": [{ "t": 0, "v": -4, "ease": "easy-ease" }, { "t": 2, "v": 0 }] } },
+    { "id": "count", "type": "text", "position": [600, 50], "text": { "counter": { "value": { "keys": [{ "t": 0, "v": 0, "ease": "snappy" }, { "t": 2, "v": 12850 }] }, "separator": ",", "prefix": "$" }, "font": "MissingFont-Bold", "family": "DejaVu Sans", "size": 28, "align": "right", "tracking": 20 } },
+    { "id": "words", "type": "text", "position": [320, 180], "clip": { "rect": [120, 140, 400, 90] }, "text": { "content": "Två words\nand more", "font": "DejaVuSans", "family": "DejaVu Sans", "size": 32, "align": "center", "leading": 40, "color": "#ffffff", "reveals": [{ "by": "words", "start": 0.2, "stagger": 0.15, "duration": 0.6, "ease": "easeOutBack", "from": { "position": [0, 50], "rotation": 8 } }, { "name": "Out", "by": "chars", "start": 2.2, "stagger": 0.01, "duration": 0.3, "out": true, "reverse": true, "from": { "opacity": 0, "blur": 6 } }] } },
+    { "id": "pill", "type": "shape", "parent": "rig", "position": { "keys": [{ "t": 0.2, "v": [80, 300], "ease": "easeOutBack" }, { "t": 1, "v": [80, 60] }] }, "blend": "screen", "motionBlur": true, "shapes": [{ "name": "Pill", "rect": { "size": [120, 40], "radius": { "link": "Corner" } }, "fill": { "link": "Accent" }, "position": { "keys": [{ "t": 0, "v": [0, 0], "ease": "easeOutBack" }, { "t": 1, "v": [30, 0] }] } }], "effects": [{ "type": "shadow", "dy": 8, "blur": 20, "opacity": 40 }] },
+    { "id": "check", "type": "shape", "position": [540, 280], "shapes": [{ "name": "Tick", "path": "M-30 0L-8 22L32-24", "stroke": { "color": { "keys": [{ "t": 0.5, "v": "#ffffff", "ease": "easeOutCubic" }, { "t": 1.5, "v": "#33ff99" }] }, "width": 8, "cap": "round", "join": "round" }, "trim": { "end": { "keys": [{ "t": 0.5, "v": 0, "ease": "easeOutQuart" }, { "t": 1.2, "v": 100 }] } } }, { "name": "Ring", "ellipse": { "size": [100, 100] }, "stroke": { "color": "#ffffff", "width": 2, "dash": [6, 6], "dashOffset": { "keys": [{ "t": 0, "v": 0 }, { "t": 3, "v": 60 }] } } }] },
+    { "id": "curve", "type": "shape", "position": { "keys": [{ "t": 0, "v": [60, 320], "out": [100, -200], "ease": "easeInOutCubic" }, { "t": 2, "v": [400, 320], "in": [-100, -200] }] }, "shapes": [{ "name": "Morph", "path": { "keys": [{ "t": 0, "v": "M-20-20L20-20L20 20L-20 20Z", "ease": "easeInOutQuad" }, { "t": 2, "v": "M0-28L28 0L0 28L-28 0Z" }] }, "fill": "#ffd23f" }] },
+    { "id": "spin", "type": "shape", "position": [320, 60], "rotation": { "keys": [{ "t": 0, "v": 0 }, { "t": 0.5, "v": 90 }], "loop": "cycle" }, "shapes": [{ "name": "Sq", "rect": { "size": [30, 30] }, "fill": "#8899ff" }] },
+    { "id": "img", "type": "footage", "asset": "pic", "position": [120, 90], "scale": [50, 50], "masks": [{ "path": "M0 0H100V60H0Z", "feather": 4 }], "rotationY": { "keys": [{ "t": 0, "v": 90, "ease": "easeOutCubic" }, { "t": 1, "v": 0 }] } },
+    { "id": "pre", "type": "precomp", "comp": "Badge", "position": [320, 320], "start": 0.5, "in": 0.5, "opacity": { "keys": [{ "t": 0.5, "v": 0 }, { "t": 1, "v": 100 }] } },
+    { "id": "sky", "type": "solid", "size": [640, 360], "effects": [{ "type": "gradient", "from": [0, 0], "to": [0, 360], "startColor": "#1b2550", "endColor": "#0b1020" }] }
+  ],
+  "precomps": { "Badge": { "width": 160, "height": 50, "layers": [{ "id": "b", "type": "shape", "x": { "keys": [{ "t": 0, "v": 40, "ease": "easeOutBack" }, { "t": 1, "v": 80 }] }, "y": 25, "scale": { "keys": [{ "t": 0, "v": [0, 100], "ease": "ease-out" }, { "t": 1, "v": [100, 100] }] }, "shapes": [{ "name": "B", "rect": { "size": [150, 40], "radius": 20 }, "fill": { "link": "Accent" } }] }] } }
+}

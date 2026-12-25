@@ -1,0 +1,10 @@
+{
+  "comp": { "name": "Pause Squeeze", "width": 1280, "height": 720, "fps": 30, "duration": 2.2, "background": "#14161c" },
+  "markers": [{ "t": 0.2, "name": "go" }, { "t": 0.9, "name": "pause + squeeze" }, { "t": 1.7333, "name": "land" }],
+  "layers": [
+    { "id": "hello", "name": "HELLO", "type": "text", "anchor": [0, -33],
+      "text": { "content": "HELLO", "font": "Arial-BoldMT", "family": "DejaVu Sans", "weight": 700, "size": 90, "align": "center", "color": "#ffb400" },
+      "position": { "keys": [{ "t": 0.2, "v": [200, 360], "ease": [0.6, 0, 0.1, 1] }, { "t": 0.9, "v": [638, 360], "ease": [1, 0, 0.319, 0.824] }, { "t": 1.7333, "v": [1080, 360] }] },
+      "scale": { "keys": [{ "t": 0.5, "v": [100, 100], "ease": [0.7, 0, 0.35, 0.86] }, { "t": 0.9333, "v": [125, 60], "ease": [0.6, 0, 0.37, 0.78] }, { "t": 1.3667, "v": [100, 100] }] } }
+  ]
+}
