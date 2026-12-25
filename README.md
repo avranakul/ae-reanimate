@@ -29,7 +29,7 @@ You see a motion you love. But it is locked inside a video.
 </p>
 
 <p align="center">
-  <sub>Click for the full quality video. The layers and numbers come from a real rebuilt project, recoloured for the film. The editing window is an illustration.</sub>
+  <sub>The layers and numbers come from a real rebuilt project, recoloured for the film. The editing window is an illustration.</sub>
 </p>
 
 ## What you get
